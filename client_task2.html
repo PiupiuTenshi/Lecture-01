@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task 2: Giấu Độ Trễ (Local Validation)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { border: 1px solid #ccc; padding: 20px; max-width: 400px; }
+        input { width: 100%; padding: 8px; margin: 10px 0; box-sizing: border-box;}
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; cursor: pointer;}
+        #status { margin-top: 15px; font-weight: bold; color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Đăng Ký (Xác thực ở Client)</h2>
+        <p>Mô phỏng "Ship code to the client" để giấu đi độ trễ mạng khi dữ liệu nhập sai.</p>
+        <input type="text" id="username" placeholder="Username (ít nhất 5 ký tự)">
+        <input type="password" id="password" placeholder="Password (ít nhất 8 ký tự)">
+        <button onclick="submitForm()">Đăng Ký</button>
+        <div id="status" role="status"></div>
+        <p><a href="/client_task1.html">Mở Task 1</a></p>
+    </div>
+
+    <script>
+        async function submitForm() {
+            const statusEl = document.getElementById('status');
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            // TASK 2: LOCAL VALIDATION (Latency Hiding)
+            // Việc kiểm tra diễn ra ngay tại trình duyệt của người dùng (client)
+            const startLocal = Date.now();
+
+            if ([...user].length < 5) {
+                statusEl.style.color = "red";
+                statusEl.innerText = "Lỗi (Local): Username phải có ít nhất 5 ký tự!\n(Phản hồi tức thì: " + (Date.now() - startLocal) + "ms)";
+                return; // Ngăn không cho gửi lên mạng
+            }
+            if ([...pass].length < 8) {
+                statusEl.style.color = "red";
+                statusEl.innerText = "Lỗi (Local): Password phải có ít nhất 8 ký tự!\n(Phản hồi tức thì: " + (Date.now() - startLocal) + "ms)";
+                return; // Ngăn không cho gửi lên mạng
+            }
+
+            statusEl.style.color = "blue";
+            statusEl.innerText = "Xác thực Local thành công. Đang gửi dữ liệu lên server...";
+
+            // Nếu dữ liệu chuẩn xác, mới bắt đầu quá trình truyền mạng chịu độ trễ
+            const start = Date.now();
+            try {
+                const res = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                const data = await res.json();
+                const end = Date.now();
+
+                statusEl.style.color = res.ok ? "green" : "red";
+                statusEl.innerText = data.message + "\n(Độ trễ Round-Trip mạng: " + (end - start) + "ms)";
+            } catch (err) {
+                statusEl.style.color = "red";
+                statusEl.innerText = "Lỗi kết nối tới Server!";
+            }
+        }
+    </script>
+</body>
+</html>

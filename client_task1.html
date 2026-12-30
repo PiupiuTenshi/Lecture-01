@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Task 1: Mạng Truyền Thống (High Latency)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { border: 1px solid #ccc; padding: 20px; max-width: 400px; }
+        input { width: 100%; padding: 8px; margin: 10px 0; box-sizing: border-box;}
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; cursor: pointer;}
+        #status { margin-top: 15px; font-weight: bold; color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Đăng Ký (Chỉ xác thực ở Server)</h2>
+        <p>Mô phỏng trường hợp mọi xác thực đều phải gửi qua mạng có độ trễ cao.</p>
+        <input type="text" id="username" placeholder="Username (ít nhất 5 ký tự)">
+        <input type="password" id="password" placeholder="Password (ít nhất 8 ký tự)">
+        <button onclick="submitForm()">Đăng Ký</button>
+        <div id="status" role="status"></div>
+        <p><a href="/client_task2.html">Mở Task 2</a></p>
+    </div>
+
+    <script>
+        async function submitForm() {
+            const statusEl = document.getElementById('status');
+            statusEl.style.color = "blue";
+            statusEl.innerText = "Đang gửi dữ liệu... (Chờ phản hồi từ server)";
+
+            const start = Date.now();
+            try {
+                const res = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('username').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const data = await res.json();
+                const end = Date.now();
+
+                statusEl.style.color = res.ok ? "green" : "red";
+                statusEl.innerText = data.message + "\n(Độ trễ Round-Trip: " + (end - start) + "ms)";
+            } catch (err) {
+                statusEl.style.color = "red";
+                statusEl.innerText = "Lỗi kết nối tới Server!";
+            }
+        }
+    </script>
+</body>
+</html>
